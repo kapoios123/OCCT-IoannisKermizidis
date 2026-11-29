@@ -911,7 +911,10 @@ bool ChFi3d_Builder::PerformElement(const occ::handle<ChFiDS_Spine>& Spine,
   }
   //  Modified by Sergey KHROMOV - Fri Dec 21 17:46:22 2001 End
   // if(BRep_Tool::Continuity(Ec,ff1,ff2) != GeomAbs_C0) return 0;
-  if (ChFi3d::IsTangentFaces(Ec, ff1, ff2))
+  // fcad: the edge the user selected is refused only when its faces are tangent within 0.005 rad
+  // (0.29 deg). The 0.1 rad (5.7 deg) used for propagation refused real sharp edges of 0.8-4.6 deg
+  // ("There are no suitable edges"). Propagation to neighbouring edges keeps 0.1 rad.
+  if (ChFi3d::IsTangentFaces(Ec, ff1, ff2, GeomAbs_G1, 0.005))
   {
     return false;
   }

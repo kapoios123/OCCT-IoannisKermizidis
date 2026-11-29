@@ -42,11 +42,13 @@ public:
                                                                   const double       SinTol,
                                                                   const bool         CorrectPoint);
 
-  //! Returns true if theEdge between theFace1 and theFace2 is tangent
+  //! Returns true if theEdge between theFace1 and theFace2 is tangent.
+  //! theAngTol: angle (rad) between the normals below which the faces count as G1 (default 0.1).
   Standard_EXPORT static bool IsTangentFaces(const TopoDS_Edge&  theEdge,
                                              const TopoDS_Face&  theFace1,
                                              const TopoDS_Face&  theFace2,
-                                             const GeomAbs_Shape Order = GeomAbs_G1);
+                                             const GeomAbs_Shape Order    = GeomAbs_G1,
+                                             const double        theAngTol = 0.1);
 
   //! Returns Reversed in Or1 and(or) Or2 if
   //! the concave edge defined by the interior of faces F1 and F2,
