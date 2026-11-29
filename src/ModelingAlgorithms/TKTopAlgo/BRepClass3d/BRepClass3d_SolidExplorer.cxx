@@ -975,7 +975,9 @@ void BRepClass3d_SolidExplorer::InitShape(const TopoDS_Shape& S)
     const TopoDS_Shape& aS = myMapEV(i);
     //
     Bnd_Box aBox;
-    BRepBndLib::Add(aS, aBox);
+    // fcad: boxes of edges / vertices from the exact geometry: with a coarse display mesh the polygon box is smaller than
+    // the edge, a ray grazing the edge is not rejected and the classification depends on whether the shape was meshed
+    BRepBndLib::Add(aS, aBox, false);
     aTreeFiller.Add(i, aBox);
   }
   aTreeFiller.Fill();

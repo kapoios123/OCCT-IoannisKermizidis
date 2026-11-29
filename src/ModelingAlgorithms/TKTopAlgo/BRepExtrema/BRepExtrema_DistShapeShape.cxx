@@ -65,7 +65,10 @@ static void BoxCalculation(const NCollection_IndexedMap<TopoDS_Shape, TopTools_S
   for (int i = 1; i <= Map.Extent(); i++)
   {
     Bnd_Box box;
-    BRepBndLib::Add(Map(i), box);
+    // fcad: boxes from the exact geometry, not from an existing triangulation. A coarse display mesh gives a face box that
+    // does not cover the whole face (nodes lie on chords inside a circular boundary), the face is then pruned and the
+    // reported distance is the one to its boundary edge instead (error up to the mesh sag, e.g. 0.017 mm on a turned part).
+    BRepBndLib::Add(Map(i), box, false);
     SBox[i] = box;
   }
 }

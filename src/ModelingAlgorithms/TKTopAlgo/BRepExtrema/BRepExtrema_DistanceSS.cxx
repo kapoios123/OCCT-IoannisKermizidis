@@ -160,11 +160,11 @@ static void TRIM_INFINIT_EDGE(const TopoDS_Edge& S1,
     Bnd_Box aEdgeBox;
     if (bIsTrim1)
     {
-      BRepBndLib::Add(S2, aEdgeBox);
+      BRepBndLib::Add(S2, aEdgeBox, false); // fcad: exact geometry, not the mesh
     }
     if (bIsTrim2)
     {
-      BRepBndLib::Add(S1, aEdgeBox);
+      BRepBndLib::Add(S1, aEdgeBox, false); // fcad: exact geometry, not the mesh
     }
     double Xmin, Ymin, Zmin, Xmax, Ymax, Zmax;
     aEdgeBox.Get(Xmin, Ymin, Zmin, Xmax, Ymax, Zmax);
@@ -348,7 +348,7 @@ static void TRIM_INFINIT_FACE(const TopoDS_Shape& S1,
   if (bIsTrim)
   {
     Bnd_Box aEdgeBox;
-    BRepBndLib::Add(aE, aEdgeBox);
+    BRepBndLib::Add(aE, aEdgeBox, false); // fcad: exact geometry, not the mesh
 
     if (aEdgeBox.IsWhole())
     {
