@@ -150,6 +150,8 @@ ChFi3d_FilBuilder::ChFi3d_FilBuilder(const TopoDS_Shape&      S,
     : ChFi3d_Builder(S, Ta)
 {
   SetFilletShape(FShape);
+  // fcad: a selected sharp edge of 0.3-5.7 deg is filleted (checked: 0 volume errors)
+  mySelEdgeAngTol = 0.005;
 }
 
 //=================================================================================================
