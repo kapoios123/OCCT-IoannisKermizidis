@@ -761,6 +761,9 @@ protected:
   NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>          myEdgeFirstFace;
   bool                                                                              done;
   bool                                                                              hasresult;
+  //! fcad: angle (rad) below which the edge the user selected is refused as tangent.
+  //! 0.1 (the propagation tolerance) by default; the fillet builder lowers it.
+  double                                                                            mySelEdgeAngTol;
 
 private:
   Standard_EXPORT bool FaceTangency(const TopoDS_Edge&   E0,

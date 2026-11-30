@@ -351,6 +351,7 @@ ChFi3d_Builder::ChFi3d_Builder(const TopoDS_Shape& S, const double Ta)
   myVEMap.Fill(S, TopAbs_VERTEX, TopAbs_EDGE);
   SetParams(Ta, 1.0e-4, 1.e-5, 1.e-4, 1.e-5, 1.e-3);
   SetContinuity(GeomAbs_C1, Ta);
+  mySelEdgeAngTol = 0.1;
 }
 
 //=================================================================================================
@@ -911,7 +912,11 @@ bool ChFi3d_Builder::PerformElement(const occ::handle<ChFiDS_Spine>& Spine,
   }
   //  Modified by Sergey KHROMOV - Fri Dec 21 17:46:22 2001 End
   // if(BRep_Tool::Continuity(Ec,ff1,ff2) != GeomAbs_C0) return 0;
-  if (ChFi3d::IsTangentFaces(Ec, ff1, ff2))
+  // fcad: the edge the user selected is refused as tangent below mySelEdgeAngTol. The 0.1 rad
+  // (5.7 deg) used for propagation refused real sharp edges of 0.8-4.6 deg ("There are no
+  // suitable edges"). The fillet builder lowers it to 0.005 rad (0.29 deg); the chamfer keeps 0.1
+  // (on such edges it gave valid solids of wrong volume). Propagation keeps 0.1 rad.
+  if (ChFi3d::IsTangentFaces(Ec, ff1, ff2, GeomAbs_G1, mySelEdgeAngTol))
   {
     return false;
   }

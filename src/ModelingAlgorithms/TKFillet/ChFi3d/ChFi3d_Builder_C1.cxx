@@ -2271,6 +2271,11 @@ void ChFi3d_Builder::PerformIntersectionAtEnd(const int Index)
     PerformMoreThreeCorner(Index, 1);
     return;
   }
+  // fcad: Edge[] / Face[] hold nn entries
+  if (nbface < 1 || nbface >= nn)
+  {
+    throw Standard_Failure("IntersectionAtEnd: too many faces at the vertex");
+  }
 
   Edge[0]      = CV1.Arc();
   Edge[nbface] = CV2.Arc();
@@ -3068,6 +3073,12 @@ void ChFi3d_Builder::PerformIntersectionAtEnd(const int Index)
     }
     else
     {
+      // fcad: E2 / the last face can be missing here (selected edge between almost tangent faces):
+      // a clean failure instead of a null dereference
+      if (E2.IsNull() || nbface < 1 || nbface >= nn || Face[nbface - 1].IsNull())
+      {
+        throw Standard_Failure("IntersectionAtEnd: no edge or face at the end");
+      }
       Hc2 = BRep_Tool::CurveOnSurface(E2, Face[nbface - 1], Ubid, Ubid);
       if (Hc2.IsNull())
       {
