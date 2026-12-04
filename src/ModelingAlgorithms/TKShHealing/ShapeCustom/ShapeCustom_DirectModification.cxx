@@ -27,6 +27,7 @@
 #include <Geom_ConicalSurface.hxx>
 #include <Geom_Curve.hxx>
 #include <Geom_ElementarySurface.hxx>
+#include <Geom_OffsetSurface.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
 #include <Geom_Surface.hxx>
 #include <gp_Mat.hxx>
@@ -57,7 +58,23 @@ static int IsIndirectSurface(occ::handle<Geom_Surface>& S, TopLoc_Location& L)
     TS = occ::down_cast<Geom_RectangularTrimmedSurface>(TS)->BasisSurface();
   }
 
-  occ::handle<Geom_ElementarySurface> ES = occ::down_cast<Geom_ElementarySurface>(TS);
+  // fcad: an offset surface takes its parametrization (and so its normal, i.e. the side of the
+  // offset) from its basis. An indirect elementary basis cannot be written to STEP
+  // (axis2_placement_3d is always right-handed): it would come back U-reversed with the offset on
+  // the other side (e.g. the inner corner of a shelled box: torus r 2 read back as r 6, invalid
+  // solid). So the offset surface is indirect when its elementary basis is; Geom_OffsetSurface
+  // reverses its basis and negates the offset value, keeping the same geometry.
+  occ::handle<Geom_Surface> BS = TS;
+  if (BS->IsKind(STANDARD_TYPE(Geom_OffsetSurface)))
+  {
+    BS = occ::down_cast<Geom_OffsetSurface>(BS)->BasisSurface();
+    while (BS->IsKind(STANDARD_TYPE(Geom_RectangularTrimmedSurface)))
+    {
+      BS = occ::down_cast<Geom_RectangularTrimmedSurface>(BS)->BasisSurface();
+    }
+  }
+
+  occ::handle<Geom_ElementarySurface> ES = occ::down_cast<Geom_ElementarySurface>(BS);
   if (!ES.IsNull())
   {
     // is the surface indirect ?
