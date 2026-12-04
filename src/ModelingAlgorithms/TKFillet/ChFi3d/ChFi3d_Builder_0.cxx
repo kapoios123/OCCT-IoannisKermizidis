@@ -1433,6 +1433,43 @@ bool ChFi3d_IntTraces(const occ::handle<ChFiDS_SurfData>& fd1,
             p2d = int2d.Value();
           }
         }
+        // fcad: the corner is at the vertex. When the traces cross more than once (a trace that is
+        // an arc crosses a straight one near the vertex and again after curving back), the
+        // parameter criteria above can take the far crossing: the end of the extended stripe is
+        // nearer to it. The corner curve then joins points of two different branches of the
+        // intersection of the fillets (NIST CTC 05: 9 degrees between an arc and a line of a
+        // pocket rim, crossings 0.47 and 1.54 from the vertex, corner curve with tolerance 0.093
+        // for R 0.464, self-intersecting wire). Take the crossing nearest to the vertex when it is
+        // at least twice nearer than the chosen one.
+        if (Check2dDistance && nbpt > 1)
+        {
+          int    iBest = 0;
+          double dBest = RefP2d.Distance(p2d);
+          for (int i = 1; i <= nbpt; i++)
+          {
+            const double d = RefP2d.Distance(Intersection.Point(i).Value());
+            if (2. * d < dBest)
+            {
+              dBest = 2. * d;
+              iBest = i;
+            }
+          }
+          if (iBest > 0)
+          {
+            int2d = Intersection.Point(iBest);
+            p2d   = int2d.Value();
+            p1    = int2d.ParamOnFirst();
+            p2    = int2d.ParamOnSecond();
+            if (isper1)
+            {
+              p1 = recadre(p1, pref1, sens1, first1, last1);
+            }
+            if (isper2)
+            {
+              p2 = recadre(p2, pref2, sens2, first2, last2);
+            }
+          }
+        }
         return true;
       }
       return false;
