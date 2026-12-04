@@ -265,6 +265,12 @@ occ::handle<Geom2d_Curve> GeomPlate_BuildPlateSurface::ProjectCurve(
   double UdebCheck, UfinCheck, ProjUdeb, ProjUfin;
   UdebCheck = Curv->FirstParameter();
   UfinCheck = Curv->LastParameter();
+  // fcad: a projection with no solution used to throw Standard_NoSuchObject from
+  // Bounds(1) and skip the caller's fallbacks (approximated / planar init surface)
+  if (HProjector->NbCurves() < 1)
+  {
+    return Curve2d;
+  }
   HProjector->Bounds(1, ProjUdeb, ProjUfin);
 
   if (HProjector->NbCurves() != 1 || std::abs(UdebCheck - ProjUdeb) > Precision::PConfusion()
