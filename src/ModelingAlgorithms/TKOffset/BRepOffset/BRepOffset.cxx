@@ -146,7 +146,12 @@ occ::handle<Geom_Surface> BRepOffset::Surface(const occ::handle<Geom_Surface>& S
     double                            MajorRadius = S->MajorRadius();
     double                            MinorRadius = S->MinorRadius();
     gp_Ax3                            Axis        = S->Position();
-    if (MinorRadius < MajorRadius)
+    // fcad: a horn torus (MinorRadius == MajorRadius: corner of a vertical fillet R and a floor
+    // fillet R/2) offset to the inside is a regular torus; it was left as Geom_OffsetSurface,
+    // whose p-curves a STEP round trip loses (shelled box: invalid solid after re-import)
+    const double aNewMinor = Axis.Direct() ? MinorRadius + Offset : MinorRadius - Offset;
+    if (MinorRadius < MajorRadius
+        || (MinorRadius - MajorRadius <= Tol && aNewMinor >= Tol && aNewMinor < MajorRadius - Tol))
     { // A FINIR
       if (Axis.Direct())
       {
