@@ -2916,7 +2916,26 @@ void ChFi3d_Builder::PerformSetOfSurfOnElSpine(const occ::handle<ChFiDS_ElSpine>
       decroch1 = decroch2 = false;
     }
 
-    if (!done)
+    // fcad: the previous piece stopped closer to the end of the spine than the walking can cover:
+    // its guide tolerance is the resolution of tolapp3d and its smallest step 5 times that (see
+    // ComputeData). The rest gives one point and "Path failed!" refused the whole stripe. Chamfer
+    // d 0.0025 along a cone generatrix: pieces stopped 2.6e-5 before the end and 1.26e-4 after the
+    // start of a 2.83 mm edge, walking resolution 1e-4. The stripe has reached that end: this
+    // direction is finished, and the extremity is treated as usual.
+    bool aRestTooShort = false;
+    if (!done && !Spine->IsPeriodic())
+    {
+      const double aRes = 5. * Guide.Resolution(tolapp3d);
+      const double anEnd = forward ? Spine->LastParameter(Spine->NbEdges()) : Spine->FirstParameter(1);
+      aRestTooShort      = std::abs(anEnd - First) <= aRes && !SeqSD.IsEmpty()
+                      && !Stripe->SetOfSurfData()->Sequence().IsEmpty();
+    }
+    if (aRestTooShort)
+    {
+      done   = true;
+      Inside = false;
+    }
+    else if (!done)
     { // Case of fail
       if ((!Ok1 && !obstacleon1) || (!Ok2 && !obstacleon2))
       {
@@ -3009,10 +3028,11 @@ void ChFi3d_Builder::PerformSetOfSurfOnElSpine(const occ::handle<ChFiDS_ElSpine>
         wl       = Guide.LastParameter();
       }
     }
+    const bool aRestFwd = aRestTooShort && forward, aRestBwd = aRestTooShort && !forward;
     if (forward)
     {
-      fini =
-        ((wl - Last) <= 10. * tolesp || (intl && !(obstacleon1 || obstacleon2))); // General case
+      fini = ((wl - Last) <= 10. * tolesp || (intl && !(obstacleon1 || obstacleon2))
+              || aRestFwd); // General case
 
       if (!fini && Guide.IsPeriodic() && ((wl - Last) < Guide.Period() * 1.e-3))
       {
@@ -3053,7 +3073,7 @@ void ChFi3d_Builder::PerformSetOfSurfOnElSpine(const occ::handle<ChFiDS_ElSpine>
     }
     if (!forward)
     {
-      fini     = ((First - wf) <= 10. * tolesp || (intf && !(obstacleon1 || obstacleon2)));
+      fini     = ((First - wf) <= 10. * tolesp || (intf && !(obstacleon1 || obstacleon2)) || aRestBwd);
       complete = false;
       Last     = wf;
     }
