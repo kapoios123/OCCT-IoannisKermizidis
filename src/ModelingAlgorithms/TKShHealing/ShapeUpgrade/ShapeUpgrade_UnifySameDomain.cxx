@@ -31,6 +31,7 @@
 #include <Geom_Circle.hxx>
 #include <Geom_Ellipse.hxx>
 #include <Geom_CylindricalSurface.hxx>
+#include <Geom_ConicalSurface.hxx>
 #include <Geom_ElementarySurface.hxx>
 #include <Geom_Line.hxx>
 #include <Geom_Plane.hxx>
@@ -1102,6 +1103,16 @@ static void TransformPCurves(
     gp_Pnt OriginRefSurf = AxisOfRefSurf.Location();
 
     double aParam = ElCLib::LineParameter(AxisOfSurfFace.Axis(), OriginRefSurf);
+
+    // fcad: the V parameter of a cone runs along its generatrix, not along its axis: a shift of h
+    // along the axis is a shift of h / cos(SemiAngle) in V. Translating by h left the merged face of
+    // two pieces of the same countersink with pcurves 0.5 instead of 0.707 apart (45 deg): open wire
+    // in UV, invalid face and a wrong volume after a boolean (factory case: chain seed 731).
+    occ::handle<Geom_ConicalSurface> aConeOfFace = occ::down_cast<Geom_ConicalSurface>(SurfFace);
+    if (!aConeOfFace.IsNull())
+    {
+      aParam /= std::cos(aConeOfFace->SemiAngle());
+    }
 
     if (std::abs(aParam) > Precision::PConfusion())
     {
